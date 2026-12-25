@@ -122,6 +122,7 @@ launch-isaaclab: build-isaaclab
 		-v /tmp/.X11-unix:/tmp/.X11-unix:rw \
 		-v /usr/share/vulkan/icd.d:/usr/share/vulkan/icd.d:ro \
 		-v /etc/vulkan/icd.d:/etc/vulkan/icd.d:ro \
+		-v /usr/share/glvnd/egl_vendor.d/10_nvidia.json:/usr/share/glvnd/egl_vendor.d/10_nvidia.json:ro \
 		-e DISPLAY=$$DISPLAY \
 		-e OMNI_KIT_ACCEPT_EULA=Y \
 		-e PRIVACY_CONSENT=Y \
