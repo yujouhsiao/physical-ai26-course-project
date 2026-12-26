@@ -141,4 +141,16 @@ RUN python -m pip install --no-deps \
         decord==0.6.0 num2words==0.5.14 dm-tree==0.1.10 peft==0.22.0 timm==1.0.31 \
         "https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.3.post2/flash_attn-2.8.3.post2%2Bcu12torch2.7cxx11abiTRUE-cp311-cp311-linux_x86_64.whl"
 
+# Earlier steps pull a stray CUDA 13 set (nvidia-cudnn-cu13 etc., required by nothing but each other).
+# nvidia-cudnn-cu13 overwrites the cuDNN 9.7 files in nvidia/cudnn/ that torch 2.7 (cu128) loads; on drivers
+# older than 580 every conv then fails with CUDNN_STATUS_NOT_INITIALIZED (ACT/Diffusion rollout crashes).
+# Remove the CUDA 13 set and reinstall torch's exact CUDA 12 pins.
+RUN python -m pip uninstall -y \
+        nvidia-cudnn-cu13 nvidia-cusparselt-cu13 nvidia-nccl-cu13 nvidia-nvshmem-cu13 \
+        nvidia-cublas nvidia-cuda-cccl nvidia-cuda-cupti nvidia-cuda-nvrtc nvidia-cuda-runtime \
+        nvidia-cufft nvidia-cufile nvidia-cusolver nvidia-cusparse nvidia-nvjitlink nvidia-nvtx \
+    && python -c "import importlib.metadata as m; print('\n'.join(r.split(';')[0].strip() for r in m.requires('torch') if r.startswith('nvidia')))" > /tmp/torch-cuda-pins.txt \
+    && python -m pip install --no-deps --force-reinstall -r /tmp/torch-cuda-pins.txt \
+    && rm -f /tmp/torch-cuda-pins.txt
+
 CMD ["/bin/bash"]
